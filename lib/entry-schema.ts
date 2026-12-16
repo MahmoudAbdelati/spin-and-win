@@ -12,7 +12,7 @@ export const entrySchema = z.object({
       z
         .string()
         .min(1, "Please tell us your first name.")
-        .max(40, "Please use 40 letters or fewer.")
+        .max(30, "Please use 30 letters or fewer.")
         .regex(/^\p{L}[\p{L}\p{M}' -]*$/u, "Letters only, please."),
     ),
   email: z

@@ -84,7 +84,7 @@ export function EntryForm({ onValid, onBack }: Props) {
           autoComplete="given-name"
           autoCapitalize="words"
           enterKeyHint="next"
-          maxLength={40}
+          maxLength={30}
           aria-invalid={Boolean(errors.firstName)}
           aria-describedby={errors.firstName ? "firstName-error" : undefined}
           onBlur={() => validateField("firstName")}
