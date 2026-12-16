@@ -6,9 +6,15 @@ export const entrySchema = z.object({
   firstName: z
     .string()
     .trim()
-    .min(1, "Please tell us your first name.")
-    .max(40, "Please keep it under 40 letters.")
-    .regex(/^\p{L}[\p{L}\p{M}' -]*$/u, "Letters only, please."),
+    // iPhones type curly apostrophes (D’Andre) by default: turn them into a plain ' first.
+    .transform((name) => name.replace(/[‘’ʼ]/g, "'"))
+    .pipe(
+      z
+        .string()
+        .min(1, "Please tell us your first name.")
+        .max(40, "Please use 40 letters or fewer.")
+        .regex(/^\p{L}[\p{L}\p{M}' -]*$/u, "Letters only, please."),
+    ),
   email: z
     .string()
     .trim()

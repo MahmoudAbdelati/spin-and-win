@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { EntryForm } from "./entry-form";
 import { LandingStep } from "./landing-step";
 
@@ -23,10 +23,12 @@ export function Campaign() {
   // When the new step is put on the page, move focus to its heading,
   // so screen-reader and keyboard users know the page changed.
   // (Not on first load: then the browser's normal focus is right.)
-  function focusHeading(element: HTMLDivElement | null) {
+  // useCallback keeps this the same function across redraws, so React calls it
+  // only when a new step element appears, not on every redraw.
+  const focusHeading = useCallback((element: HTMLDivElement | null) => {
     if (!element || !hasMoved.current) return;
     element.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
-  }
+  }, []);
 
   return (
     <AnimatePresence mode="wait" initial={false}>

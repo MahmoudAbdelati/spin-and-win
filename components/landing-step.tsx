@@ -1,4 +1,4 @@
-import { WINNING_PRIZES } from "@/lib/prizes";
+import { NO_WIN, WINNING_PRIZES } from "@/lib/prizes";
 import { WheelArt } from "./wheel-art";
 
 const STEPS = [
@@ -85,7 +85,7 @@ export function LandingStep({ onPlay }: { onPlay: () => void }) {
           ))}
         </ul>
         <p className="text-ink-soft">
-          The other 70 in 100 spins win nothing, and you can try again tomorrow. Our server picks the result,
+          The other {NO_WIN.chanceIn100} in 100 spins win nothing, and you can try again tomorrow. Our server picks the result,
           never your phone.
         </p>
       </section>

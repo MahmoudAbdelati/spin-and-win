@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OPERATOR } from "@/lib/site";
 import { Logo } from "./logo";
 
 // Shared top and bottom of every page: demo notice, logo, footer.
@@ -18,7 +19,8 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       </header>
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-16 pt-4">{children}</main>
       <footer className="border-t-2 border-ink/10 px-4 py-6 text-center text-sm text-ink-soft">
-        <p>A portfolio demo, not a real promotion. Free entry, 18+, one spin per email per day.</p>
+        <p>Built and run by {OPERATOR} as a portfolio demo. Not a real promotion.</p>
+        <p className="mt-1">Free entry, 18+, one spin per email per day.</p>
         <p className="mt-2">
           <Link href="/terms" className="font-semibold underline">
             Demo terms and privacy note

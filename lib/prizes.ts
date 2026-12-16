@@ -35,6 +35,13 @@ export const PRIZES: readonly Prize[] = [
     description: "No prize today. You can play again tomorrow.",
     chanceIn100: 70,
   },
-] as const;
+];
+
+// Safety check: stop the app at start-up if someone edits the odds and they no longer add up to 100.
+const total = PRIZES.reduce((sum, p) => sum + p.chanceIn100, 0);
+if (total !== 100) {
+  throw new Error(`Prize odds must add up to 100, but they add up to ${total}. Check lib/prizes.ts.`);
+}
 
 export const WINNING_PRIZES = PRIZES.filter((p) => p.id !== "no-win");
+export const NO_WIN = PRIZES.find((p) => p.id === "no-win")!;

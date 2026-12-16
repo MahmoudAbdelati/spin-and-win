@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFrame } from "@/components/site-frame";
 import { PRIZES } from "@/lib/prizes";
+import { OPERATOR } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Demo terms and privacy note · Bowlful Spin & Win",
@@ -16,8 +17,8 @@ export default function TermsPage() {
         <section className="flex flex-col gap-2">
           <h2>This is a demo</h2>
           <p>
-            Bowlful is an invented brand. This page is a portfolio demo of a campaign microsite. There are no
-            real prizes and nothing will be sent to you.
+            Bowlful is an invented brand. This page is a portfolio demo of a campaign microsite, built and run
+            by {OPERATOR}. There are no real prizes and nothing will be sent to you.
           </p>
         </section>
 
@@ -53,7 +54,8 @@ export default function TermsPage() {
             </li>
             <li>
               <strong>Your email:</strong> we save only a scrambled code made from it (a keyed hash), so we can
-              keep it to one spin a day. The code can&apos;t be turned back into your email.
+              keep it to one spin a day. Your email itself is not stored. Only someone holding our secret key
+              could check a guessed email against the code.
             </li>
             <li>
               <strong>Also saved:</strong> the date, your result and that you ticked the box.

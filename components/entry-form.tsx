@@ -17,6 +17,9 @@ export function EntryForm({ onValid, onBack }: Props) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverProblem, setServerProblem] = useState(false);
   const [isPending, startTransition] = useTransition();
+  // Stays true after a successful check, so taps during the fade-out do nothing.
+  const [submitted, setSubmitted] = useState(false);
+  const submittedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   function readForm() {
@@ -41,6 +44,7 @@ export function EntryForm({ onValid, onBack }: Props) {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittedRef.current) return;
     setServerProblem(false);
 
     // 1. Browser check: instant feedback, no network trip.
@@ -57,6 +61,8 @@ export function EntryForm({ onValid, onBack }: Props) {
       try {
         const result = await checkEntry(readForm());
         if (result.ok) {
+          submittedRef.current = true;
+          setSubmitted(true);
           onValid(result.firstName);
         } else {
           setErrors(result.fieldErrors);
@@ -126,8 +132,8 @@ export function EntryForm({ onValid, onBack }: Props) {
       </div>
 
       <p className="rounded-xl bg-cream-deep p-3 text-sm">
-        <strong>What we keep:</strong> a scrambled code made from your email, the date and your result.
-        We never save your name.
+        <strong>What we keep:</strong> a scrambled code made from your email, the date, your result and
+        that you ticked the box. We never save your name.
       </p>
 
       {serverProblem && (
@@ -139,7 +145,7 @@ export function EntryForm({ onValid, onBack }: Props) {
       <div className="flex flex-col gap-3 sm:flex-row-reverse sm:justify-start">
         <button
           type="submit"
-          disabled={isPending}
+          disabled={isPending || submitted}
           className="min-h-14 rounded-full bg-tomato-dark px-8 font-display text-xl font-semibold text-white shadow-[0_4px_0_#2b1d14] transition active:translate-y-1 active:shadow-none disabled:opacity-60 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
           {isPending ? "Checking…" : "Continue to the wheel"}
