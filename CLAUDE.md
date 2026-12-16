@@ -48,5 +48,5 @@ Decide (20 min) → Build (one branch, one pull request) → Break it (20 min) �
 - [x] Server check of the form with the same Zod schema (returns ok or errors; nothing saved yet)
 - [x] `/terms` page (demo terms and privacy note)
 - [x] Check at 375px width (phone) and on desktop; lint and typecheck pass
-- [ ] Commit; Mahmoud reviews and approves the merge to `main`
+- [x] Commit; Mahmoud reviews and approves the merge to `main` (PR #1 merged 2026-12-16)
 - [ ] Break it, Defend it, Change it
