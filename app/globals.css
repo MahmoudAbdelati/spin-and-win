@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Bowlful brand tokens. Tailwind turns each --color-* into classes like bg-tomato, text-ink. */
+@theme {
+  --color-cream: #fff7e8;
+  --color-cream-deep: #ffecc7;
+  --color-tomato: #e8442e;
+  --color-tomato-dark: #c2331f;
+  --color-sunny: #ffc83d;
+  --color-sunny-soft: #ffe08f;
+  --color-ink: #2b1d14;
+  --color-ink-soft: #5c4a3d;
+  --color-leaf: #2f7d4f;
+  --color-error: #b42318;
+
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+}
+
+/* A campaign page keeps its brand colors, so we stay light even in dark mode. */
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}

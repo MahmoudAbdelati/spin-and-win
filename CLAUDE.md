@@ -40,13 +40,13 @@ Decide (20 min) → Build → Break it (20 min) → Defend it (30 min, 5 intervi
 
 ## Today's tasks (Wed 12-16)
 - [x] Decide: brief, brand, layout, prizes
-- [ ] `git init`, create the Next.js app with pnpm (TypeScript, Tailwind, App Router, ESLint), check `.gitignore` covers `.env*`, first commit on `main`
-- [ ] Branch `feat/landing-and-form`
-- [ ] Theme: Bowlful colors and font, invented logo (simple SVG)
-- [ ] Landing step: hero, "how it works" in 3 steps, prize list, demo notice, Play button
-- [ ] Entry form step: first name, email, consent tick. Shared Zod schema, inline errors, accessible labels, big tap targets
-- [ ] Server check of the form with the same Zod schema (returns ok or errors; nothing saved yet)
-- [ ] `/terms` page (demo terms and privacy note)
-- [ ] Check at 375px width (phone) and on desktop; lint and typecheck pass
+- [x] `git init`, create the Next.js app with pnpm (TypeScript, Tailwind, App Router, ESLint), check `.gitignore` covers `.env*`, first commit on `main`
+- [x] Branch `feat/landing-and-form`
+- [x] Theme: Bowlful colors and font, invented logo (simple SVG)
+- [x] Landing step: hero, "how it works" in 3 steps, prize list, demo notice, Play button
+- [x] Entry form step: first name, email, consent tick. Shared Zod schema, inline errors, accessible labels, big tap targets
+- [x] Server check of the form with the same Zod schema (returns ok or errors; nothing saved yet)
+- [x] `/terms` page (demo terms and privacy note)
+- [x] Check at 375px width (phone) and on desktop; lint and typecheck pass
 - [ ] Commit; Mahmoud reviews and approves the merge to `main`
 - [ ] Break it, Defend it, Change it
