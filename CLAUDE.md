@@ -31,7 +31,7 @@ Portfolio piece for a part-time front-end + AI-tooling role at a UK campaign age
 - Claude writes the code and runs routine Git (branch, commit). **Mahmoud approves every merge.** Ask before creating the GitHub repo or deploying.
 
 ## Loop per feature
-Decide (20 min) → Build → Break it (20 min) → Defend it (30 min, 5 interview questions, defense card) → Change it (20 min, without AI).
+Decide (20 min) → Build (one branch, one pull request) → Break it (20 min) → Review (`/code-review` + Mahmoud reads the PR) → Mahmoud merges → Defend it (30 min, 5 interview questions, defense card) → Change it (20 min, without AI).
 
 ## Schedule
 - **Wed 12-16:** Decide, project setup, landing page, entry form with validation. No wheel, no database.
