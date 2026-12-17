@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { checkEntry } from "@/app/actions";
+import { enter, type EnterResult } from "@/app/actions";
 import { checkField, entrySchema, toFieldErrors, type EntryField, type FieldErrors } from "@/lib/entry-schema";
 
 type Props = {
-  onValid: (firstName: string) => void;
+  /** Called with the server's answer: the visitor's name and the prize it already picked. */
+  onEntered: (entry: Extract<EnterResult, { ok: true }>) => void;
   onBack: () => void;
 };
 
 const inputClass =
   "min-h-12 w-full rounded-xl border-2 border-ink bg-white px-4 text-lg outline-none focus-visible:ring-4 focus-visible:ring-sunny aria-[invalid=true]:border-error";
 
-export function EntryForm({ onValid, onBack }: Props) {
+export function EntryForm({ onEntered, onBack }: Props) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverProblem, setServerProblem] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -56,14 +57,14 @@ export function EntryForm({ onValid, onBack }: Props) {
       return;
     }
 
-    // 2. Server check: the one that counts.
+    // 2. Server check (the one that counts), then the server draws the prize.
     startTransition(async () => {
       try {
-        const result = await checkEntry(readForm());
+        const result = await enter(readForm());
         if (result.ok) {
           submittedRef.current = true;
           setSubmitted(true);
-          onValid(result.firstName);
+          onEntered(result);
         } else {
           setErrors(result.fieldErrors);
           focusFirstError(result.fieldErrors);

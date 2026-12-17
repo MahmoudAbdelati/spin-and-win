@@ -19,6 +19,8 @@ Portfolio piece for a part-time front-end + AI-tooling role at a UK campaign age
 - **Brand and style:** Bowlful, bright and playful. Cream background, tomato red and sunny yellow, chunky rounded font, paw-print confetti. Logo and prizes are invented.
 - **Layout:** one page whose steps swap in place (landing, form, wheel, result, share), plus a `/terms` page. Mobile first.
 - **Prizes and odds (fixed, in one config file):** 2% "A year of Bowlful" · 8% treat bag · 20% "15% off" code · 70% "Not this time". The wheel has 6 segments.
+- **Wheel slices (decided 2026-12-17):** Year · Not this time · Treat bag · Not this time · 15% off · Not this time. Equal sizes; the odds are shown on the landing page and the server decides.
+- **What "a day" means (decided 2026-12-17):** the UK calendar date (Europe/London), not UTC. Anyone anywhere can play; the result screen shows a countdown to the next free spin (UK midnight). Two PRs today: A = wheel + server draw, B = save entries in Neon (a new `spin-and-win` database in Vercel Storage, not Facturo's).
 - **Stretch / cut-if-late:** daily prize stock in the database.
 
 ## Rules
