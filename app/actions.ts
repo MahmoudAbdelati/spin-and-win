@@ -19,11 +19,13 @@ export type EnterResult =
       msUntilNextSpin: number;
     }
   | {
-      /** This email already spun today. No new draw: we show the result they got earlier. */
+      /**
+       * This email already spun today. We don't say what it won: the email isn't verified,
+       * so the person asking may not be the person who played.
+       */
       ok: false;
       alreadyPlayed: true;
       firstName: string;
-      prizeId: PrizeId;
       msUntilNextSpin: number;
     }
   | { ok: false; alreadyPlayed?: false; fieldErrors: FieldErrors };
@@ -42,6 +44,7 @@ export async function enter(input: unknown): Promise<EnterResult> {
   const now = new Date();
   const msUntilNextSpin = nextUkMidnight(now).getTime() - now.getTime();
   const { firstName, email } = result.data;
+  // The prize is drawn first because the row needs it. On a repeat entry this roll is simply thrown away.
   const prize = drawPrize();
 
   const saved = await saveEntry({
@@ -50,8 +53,8 @@ export async function enter(input: unknown): Promise<EnterResult> {
     prizeId: prize.id,
   });
 
-  if (!saved.saved) {
-    return { ok: false, alreadyPlayed: true, firstName, prizeId: saved.earlierPrizeId, msUntilNextSpin };
+  if (!saved) {
+    return { ok: false, alreadyPlayed: true, firstName, msUntilNextSpin };
   }
   return { ok: true, firstName, prizeId: prize.id, msUntilNextSpin };
 }

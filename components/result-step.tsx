@@ -8,23 +8,16 @@ type Props = {
   prizeId: PrizeId;
   /** When the next spin opens, by this phone's clock (see campaign.tsx). */
   nextSpinAtLocal: number;
-  /** True when this email already spun today and we are showing that earlier result again. */
-  alreadyPlayed: boolean;
   onRestart: () => void;
 };
 
 // A simple result screen. Friday adds the prize details, confetti and sharing.
-export function ResultStep({ firstName, prizeId, nextSpinAtLocal, alreadyPlayed, onRestart }: Props) {
+export function ResultStep({ firstName, prizeId, nextSpinAtLocal, onRestart }: Props) {
   const prize = PRIZES.find((p) => p.id === prizeId) ?? NO_WIN;
   const won = prize.id !== NO_WIN.id;
 
   return (
     <section aria-labelledby="result-heading" className="mx-auto flex max-w-md flex-col items-center gap-5 text-center">
-      {alreadyPlayed && (
-        <p className="w-full rounded-2xl border-2 border-ink bg-white p-4 font-semibold">
-          You&apos;ve had today&apos;s free spin with this email. Here&apos;s your result from earlier.
-        </p>
-      )}
       <p className="font-display text-sm font-semibold uppercase tracking-widest text-tomato-dark">
         {won ? "You won!" : "So close"}
       </p>
@@ -33,6 +26,37 @@ export function ResultStep({ firstName, prizeId, nextSpinAtLocal, alreadyPlayed,
       </h1>
       <p className="text-lg text-ink-soft">
         {won ? `${prize.description} This is a demo, so no real prize is sent.` : "No prize today, but the wheel is yours again tomorrow."}
+      </p>
+
+      <Countdown until={nextSpinAtLocal} />
+
+      <button
+        type="button"
+        onClick={onRestart}
+        className="min-h-12 rounded-full px-6 font-semibold underline focus-visible:outline-4 focus-visible:outline-ink"
+      >
+        Back to the start
+      </button>
+    </section>
+  );
+}
+
+/**
+ * Shown when this email already spun today. It doesn't say what was won: we don't check that
+ * the email belongs to the person typing it, so the result could be someone else's.
+ */
+export function AlreadyPlayedStep({
+  firstName,
+  nextSpinAtLocal,
+  onRestart,
+}: Omit<Props, "prizeId">) {
+  return (
+    <section aria-labelledby="result-heading" className="mx-auto flex max-w-md flex-col items-center gap-5 text-center">
+      <h1 id="result-heading" tabIndex={-1} className="font-display text-3xl font-semibold text-balance outline-none">
+        You&apos;ve had today&apos;s spin, {firstName}
+      </h1>
+      <p className="text-lg text-ink-soft">
+        This email has already played today. It&apos;s one free spin per email, per day.
       </p>
 
       <Countdown until={nextSpinAtLocal} />

@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import type { PrizeId } from "@/lib/prizes";
 import { EntryForm } from "./entry-form";
 import { LandingStep } from "./landing-step";
-import { ResultStep } from "./result-step";
+import { AlreadyPlayedStep, ResultStep } from "./result-step";
 import { SpinWheel } from "./spin-wheel";
 
 // The whole visitor journey lives on one page. Each step replaces the previous one.
@@ -16,11 +16,12 @@ type Step =
   | { name: "landing" }
   | { name: "form" }
   | { name: "wheel"; entry: Entry }
-  | { name: "result"; entry: Entry; alreadyPlayed: boolean };
+  | { name: "result"; entry: Entry }
+  | { name: "already-played"; firstName: string; nextSpinAtLocal: number };
 
 // Worked out the moment the answer arrives, so a phone clock that is set wrong doesn't matter.
-function toEntry(answer: { firstName: string; prizeId: PrizeId; msUntilNextSpin: number }): Entry {
-  return { firstName: answer.firstName, prizeId: answer.prizeId, nextSpinAtLocal: Date.now() + answer.msUntilNextSpin };
+function nextSpinAtLocal(msUntilNextSpin: number) {
+  return Date.now() + msUntilNextSpin;
 }
 
 export function Campaign() {
@@ -69,8 +70,23 @@ export function Campaign() {
               <p className="text-ink-soft">One free spin per email, every day.</p>
             </div>
             <EntryForm
-              onEntered={(answer) => goTo({ name: "wheel", entry: toEntry(answer) })}
-              onAlreadyPlayed={(answer) => goTo({ name: "result", entry: toEntry(answer), alreadyPlayed: true })}
+              onEntered={(answer) =>
+                goTo({
+                  name: "wheel",
+                  entry: {
+                    firstName: answer.firstName,
+                    prizeId: answer.prizeId,
+                    nextSpinAtLocal: nextSpinAtLocal(answer.msUntilNextSpin),
+                  },
+                })
+              }
+              onAlreadyPlayed={(answer) =>
+                goTo({
+                  name: "already-played",
+                  firstName: answer.firstName,
+                  nextSpinAtLocal: nextSpinAtLocal(answer.msUntilNextSpin),
+                })
+              }
               onBack={() => goTo({ name: "landing" })}
             />
           </section>
@@ -88,7 +104,7 @@ export function Campaign() {
             <p className="text-ink-soft">Tap the button and watch where it stops.</p>
             <SpinWheel
               prizeId={step.entry.prizeId}
-              onDone={() => goTo({ name: "result", entry: step.entry, alreadyPlayed: false })}
+              onDone={() => goTo({ name: "result", entry: step.entry })}
             />
           </section>
         )}
@@ -98,7 +114,14 @@ export function Campaign() {
             firstName={step.entry.firstName}
             prizeId={step.entry.prizeId}
             nextSpinAtLocal={step.entry.nextSpinAtLocal}
-            alreadyPlayed={step.alreadyPlayed}
+            onRestart={() => goTo({ name: "landing" })}
+          />
+        )}
+
+        {step.name === "already-played" && (
+          <AlreadyPlayedStep
+            firstName={step.firstName}
+            nextSpinAtLocal={step.nextSpinAtLocal}
             onRestart={() => goTo({ name: "landing" })}
           />
         )}
