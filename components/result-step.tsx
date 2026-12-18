@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { NO_WIN, PRIZES, type PrizeId } from "@/lib/prizes";
+import { PawConfetti } from "./paw-confetti";
+import { ShareButton } from "./share-button";
 
 type Props = {
   firstName: string;
@@ -11,24 +13,42 @@ type Props = {
   onRestart: () => void;
 };
 
-// A simple result screen. Friday adds the prize details, confetti and sharing.
+/** The result of this visitor's spin: a prize card and confetti for a win, a kind word for a loss, then sharing. */
 export function ResultStep({ firstName, prizeId, nextSpinAtLocal, onRestart }: Props) {
   const prize = PRIZES.find((p) => p.id === prizeId) ?? NO_WIN;
   const won = prize.id !== NO_WIN.id;
 
   return (
     <section aria-labelledby="result-heading" className="mx-auto flex max-w-md flex-col items-center gap-5 text-center">
+      {won && <PawConfetti />}
+
       <p className="font-display text-sm font-semibold uppercase tracking-widest text-tomato-dark">
         {won ? "You won!" : "So close"}
       </p>
       <h1 id="result-heading" tabIndex={-1} className="font-display text-3xl font-semibold text-balance outline-none">
-        {won ? `${prize.name}, ${firstName}!` : `Not this time, ${firstName}`}
+        {won ? `Congratulations, ${firstName}!` : `Not this time, ${firstName}`}
       </h1>
-      <p className="text-lg text-ink-soft">
-        {won ? `${prize.description} This is a demo, so no real prize is sent.` : "No prize today, but the wheel is yours again tomorrow."}
-      </p>
+
+      {won ? (
+        <div className="w-full rounded-3xl border-2 border-ink bg-white p-6 shadow-[0_6px_0_#2b1d14]">
+          <p className="font-display text-2xl font-semibold text-tomato-dark">{prize.name}</p>
+          <p className="mt-1 text-ink-soft">{prize.description}</p>
+          <p className="mt-4 rounded-xl bg-sunny-soft px-3 py-2 text-sm font-semibold">
+            Demo prize: Bowlful is invented, so nothing will be sent.
+          </p>
+        </div>
+      ) : (
+        <p className="text-lg text-ink-soft">
+          No prize today, but your pet still thinks you&apos;re the best. The wheel is yours again tomorrow.
+        </p>
+      )}
 
       <Countdown until={nextSpinAtLocal} />
+
+      <div className="flex w-full flex-col items-center gap-2 border-t-2 border-ink/10 pt-5">
+        <p className="font-semibold">Know someone with a hungry pet?</p>
+        <ShareButton />
+      </div>
 
       <button
         type="button"
