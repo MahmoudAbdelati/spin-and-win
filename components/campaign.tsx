@@ -2,12 +2,22 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useRef, useState } from "react";
+import type { EnterResult } from "@/app/actions";
 import { EntryForm } from "./entry-form";
 import { LandingStep } from "./landing-step";
+import { ResultStep } from "./result-step";
+import { SpinWheel } from "./spin-wheel";
 
 // The whole visitor journey lives on one page. Each step replaces the previous one.
-// Thursday adds "spin", Friday adds "result" and "share".
-type Step = { name: "landing" } | { name: "form" } | { name: "ready"; firstName: string };
+// Friday adds "share".
+// The server's answer, plus when the next spin opens by this phone's own clock.
+// Worked out the moment the answer arrives, so a phone clock that is set wrong doesn't matter.
+type Entry = Extract<EnterResult, { ok: true }> & { nextSpinAtLocal: number };
+type Step =
+  | { name: "landing" }
+  | { name: "form" }
+  | { name: "wheel"; entry: Entry }
+  | { name: "result"; entry: Entry };
 
 export function Campaign() {
   const [step, setStep] = useState<Step>({ name: "landing" });
@@ -55,32 +65,38 @@ export function Campaign() {
               <p className="text-ink-soft">One free spin per email, every day.</p>
             </div>
             <EntryForm
-              onValid={(firstName) => goTo({ name: "ready", firstName })}
+              onEntered={(result) =>
+                goTo({ name: "wheel", entry: { ...result, nextSpinAtLocal: Date.now() + result.msUntilNextSpin } })
+              }
               onBack={() => goTo({ name: "landing" })}
             />
           </section>
         )}
 
-        {step.name === "ready" && (
-          <section aria-labelledby="ready-heading" className="mx-auto flex max-w-md flex-col gap-4 text-center">
+        {step.name === "wheel" && (
+          <section aria-labelledby="wheel-heading" className="mx-auto flex max-w-md flex-col gap-4 text-center">
             <h1
-              id="ready-heading"
+              id="wheel-heading"
               tabIndex={-1}
               className="font-display text-3xl font-semibold outline-none"
             >
-              Good luck, {step.firstName}!
+              Good luck, {step.entry.firstName}!
             </h1>
-            <p className="rounded-2xl border-2 border-dashed border-ink p-6 text-ink-soft">
-              The spinning wheel goes here (next build step).
-            </p>
-            <button
-              type="button"
-              onClick={() => goTo({ name: "landing" })}
-              className="min-h-12 font-semibold underline"
-            >
-              Back to the start
-            </button>
+            <p className="text-ink-soft">Tap the button and watch where it stops.</p>
+            <SpinWheel
+              prizeId={step.entry.prizeId}
+              onDone={() => goTo({ name: "result", entry: step.entry })}
+            />
           </section>
+        )}
+
+        {step.name === "result" && (
+          <ResultStep
+            firstName={step.entry.firstName}
+            prizeId={step.entry.prizeId}
+            nextSpinAtLocal={step.entry.nextSpinAtLocal}
+            onRestart={() => goTo({ name: "landing" })}
+          />
         )}
       </motion.div>
     </AnimatePresence>
