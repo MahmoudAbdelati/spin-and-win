@@ -10,8 +10,11 @@ export type EnterResult =
       ok: true;
       firstName: string;
       prizeId: PrizeId;
-      /** When the next free spin opens (UK midnight), as an ISO time for the countdown. */
-      nextSpinAt: string;
+      /**
+       * Milliseconds until the next free spin opens (UK midnight). A length of time, not a clock time,
+       * so the countdown is right even when the visitor's phone clock is set wrong.
+       */
+      msUntilNextSpin: number;
     }
   | { ok: false; fieldErrors: FieldErrors };
 
@@ -33,6 +36,6 @@ export async function enter(input: unknown): Promise<EnterResult> {
     ok: true,
     firstName: result.data.firstName,
     prizeId: prize.id,
-    nextSpinAt: nextUkMidnight(now).toISOString(),
+    msUntilNextSpin: nextUkMidnight(now).getTime() - now.getTime(),
   };
 }

@@ -1,5 +1,7 @@
 // The prize draw. Server only: app/actions.ts is the one file that imports it.
 // The browser never picks a result. It only animates the wheel to the prize the server sends.
+// "server-only" makes the build fail with a clear message if browser code ever imports this file.
+import "server-only";
 import { randomInt } from "node:crypto";
 import { NO_WIN, PRIZES, type Prize } from "./prizes";
 

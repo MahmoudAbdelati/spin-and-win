@@ -14,11 +14,15 @@ type Props = {
 
 export function SpinWheel({ prizeId, onDone }: Props) {
   const wheelRef = useRef<SVGGElement>(null);
+  // A ref changes at once, unlike state, which only updates on the next draw.
+  // So a fast double tap can't start a second spin.
+  const startedRef = useRef(false);
   const [state, setState] = useState<"ready" | "spinning" | "stopped">("ready");
   const reduceMotion = useReducedMotion();
 
   async function spin() {
-    if (state !== "ready" || !wheelRef.current) return;
+    if (startedRef.current || !wheelRef.current) return;
+    startedRef.current = true;
     setState("spinning");
 
     const target = spinTarget(sliceFor(prizeId), reduceMotion ? 0 : 6, Math.random() - 0.5);
@@ -36,6 +40,8 @@ export function SpinWheel({ prizeId, onDone }: Props) {
     setTimeout(onDone, reduceMotion ? 300 : 900);
   }
 
+  const busy = state !== "ready";
+
   return (
     <div className="flex flex-col items-center gap-6">
       <svg viewBox="-110 -122 220 232" className="w-72 max-w-full sm:w-96" role="img" aria-label="Prize wheel">
@@ -45,13 +51,14 @@ export function SpinWheel({ prizeId, onDone }: Props) {
         <WheelPointer />
       </svg>
 
+      {/* aria-disabled, not disabled: a disabled button loses keyboard focus, which jumps to the top of the page. */}
       <button
         type="button"
         onClick={spin}
-        disabled={state !== "ready"}
-        className="min-h-14 w-full rounded-full bg-tomato-dark px-8 font-display text-xl font-semibold text-white shadow-[0_4px_0_#2b1d14] transition active:translate-y-1 active:shadow-none disabled:opacity-60 sm:w-auto focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        aria-disabled={busy}
+        className="min-h-14 w-full rounded-full bg-tomato-dark px-8 font-display text-xl font-semibold text-white shadow-[0_4px_0_#2b1d14] transition active:translate-y-1 active:shadow-none aria-disabled:opacity-60 aria-disabled:active:translate-y-0 aria-disabled:active:shadow-[0_4px_0_#2b1d14] sm:w-auto focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-ink"
       >
-        {state === "ready" ? "Spin the wheel" : "Spinning…"}
+        {busy ? "Spinning…" : "Spin the wheel"}
       </button>
 
       {/* Tells screen-reader users what is happening while the wheel turns. */}

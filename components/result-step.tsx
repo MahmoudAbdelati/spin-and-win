@@ -6,12 +6,13 @@ import { NO_WIN, PRIZES, type PrizeId } from "@/lib/prizes";
 type Props = {
   firstName: string;
   prizeId: PrizeId;
-  nextSpinAt: string;
+  /** When the next spin opens, by this phone's clock (see campaign.tsx). */
+  nextSpinAtLocal: number;
   onRestart: () => void;
 };
 
 // A simple result screen. Friday adds the prize details, confetti and sharing.
-export function ResultStep({ firstName, prizeId, nextSpinAt, onRestart }: Props) {
+export function ResultStep({ firstName, prizeId, nextSpinAtLocal, onRestart }: Props) {
   const prize = PRIZES.find((p) => p.id === prizeId) ?? NO_WIN;
   const won = prize.id !== NO_WIN.id;
 
@@ -27,7 +28,7 @@ export function ResultStep({ firstName, prizeId, nextSpinAt, onRestart }: Props)
         {won ? `${prize.description} This is a demo, so no real prize is sent.` : "No prize today, but the wheel is yours again tomorrow."}
       </p>
 
-      <Countdown until={nextSpinAt} />
+      <Countdown until={nextSpinAtLocal} />
 
       <button
         type="button"
@@ -41,7 +42,7 @@ export function ResultStep({ firstName, prizeId, nextSpinAt, onRestart }: Props)
 }
 
 /** "Next free spin in 6 h 20 min", counted down to UK midnight. */
-function Countdown({ until }: { until: string }) {
+function Countdown({ until }: { until: number }) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -50,9 +51,11 @@ function Countdown({ until }: { until: string }) {
     return () => clearInterval(timer);
   }, []);
 
-  const minutesLeft = Math.ceil((new Date(until).getTime() - now) / 60_000);
+  const minutesLeft = Math.ceil((until - now) / 60_000);
   const hours = Math.floor(minutesLeft / 60);
   const minutes = minutesLeft % 60;
+  // "2 h" rather than "2 h 0 min"; "45 min" rather than "0 h 45 min".
+  const timeLeft = [hours > 0 && `${hours} h`, minutes > 0 && `${minutes} min`].filter(Boolean).join(" ");
 
   return (
     <p className="w-full rounded-2xl bg-cream-deep p-4">
@@ -61,10 +64,7 @@ function Countdown({ until }: { until: string }) {
       ) : (
         <>
           Next free spin in{" "}
-          <strong>
-            {hours > 0 && `${hours} h `}
-            {minutes} min
-          </strong>
+          <strong>{timeLeft}</strong>
           <span className="block text-sm text-ink-soft">The wheel resets at midnight UK time.</span>
         </>
       )}

@@ -10,7 +10,9 @@ import { SpinWheel } from "./spin-wheel";
 
 // The whole visitor journey lives on one page. Each step replaces the previous one.
 // Friday adds "share".
-type Entry = Extract<EnterResult, { ok: true }>;
+// The server's answer, plus when the next spin opens by this phone's own clock.
+// Worked out the moment the answer arrives, so a phone clock that is set wrong doesn't matter.
+type Entry = Extract<EnterResult, { ok: true }> & { nextSpinAtLocal: number };
 type Step =
   | { name: "landing" }
   | { name: "form" }
@@ -63,7 +65,9 @@ export function Campaign() {
               <p className="text-ink-soft">One free spin per email, every day.</p>
             </div>
             <EntryForm
-              onEntered={(entry) => goTo({ name: "wheel", entry })}
+              onEntered={(result) =>
+                goTo({ name: "wheel", entry: { ...result, nextSpinAtLocal: Date.now() + result.msUntilNextSpin } })
+              }
               onBack={() => goTo({ name: "landing" })}
             />
           </section>
@@ -90,7 +94,7 @@ export function Campaign() {
           <ResultStep
             firstName={step.entry.firstName}
             prizeId={step.entry.prizeId}
-            nextSpinAt={step.entry.nextSpinAt}
+            nextSpinAtLocal={step.entry.nextSpinAtLocal}
             onRestart={() => goTo({ name: "landing" })}
           />
         )}
