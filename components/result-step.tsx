@@ -41,6 +41,37 @@ export function ResultStep({ firstName, prizeId, nextSpinAtLocal, onRestart }: P
   );
 }
 
+/**
+ * Shown when this email already spun today. It doesn't say what was won: we don't check that
+ * the email belongs to the person typing it, so the result could be someone else's.
+ */
+export function AlreadyPlayedStep({
+  firstName,
+  nextSpinAtLocal,
+  onRestart,
+}: Omit<Props, "prizeId">) {
+  return (
+    <section aria-labelledby="result-heading" className="mx-auto flex max-w-md flex-col items-center gap-5 text-center">
+      <h1 id="result-heading" tabIndex={-1} className="font-display text-3xl font-semibold text-balance outline-none">
+        You&apos;ve had today&apos;s spin, {firstName}
+      </h1>
+      <p className="text-lg text-ink-soft">
+        This email has already played today. It&apos;s one free spin per email, per day.
+      </p>
+
+      <Countdown until={nextSpinAtLocal} />
+
+      <button
+        type="button"
+        onClick={onRestart}
+        className="min-h-12 rounded-full px-6 font-semibold underline focus-visible:outline-4 focus-visible:outline-ink"
+      >
+        Back to the start
+      </button>
+    </section>
+  );
+}
+
 /** "Next free spin in 6 h 20 min", counted down to UK midnight. */
 function Countdown({ until }: { until: number }) {
   const [now, setNow] = useState(() => Date.now());

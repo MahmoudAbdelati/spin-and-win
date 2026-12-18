@@ -27,7 +27,15 @@ export default function TermsPage() {
           <ul>
             <li>Anyone aged 18 or over.</li>
             <li>Entry is free. No purchase is needed.</li>
-            <li>One spin per email address per day (UK time).</li>
+            <li>
+              One spin per email address per day (UK time). Versions of the same address, like
+              name+1@example.com, count as that address.
+            </li>
+            <li>
+              We don&apos;t check that the email is yours, to keep entry quick. If someone else has already used
+              your email today, you can play again tomorrow. For the same reason, we never show the result of an
+              earlier spin.
+            </li>
           </ul>
         </section>
 
