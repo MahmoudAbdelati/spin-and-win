@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useRef, useState } from "react";
-import type { EnterResult } from "@/app/actions";
+import type { PrizeId } from "@/lib/prizes";
 import { EntryForm } from "./entry-form";
 import { LandingStep } from "./landing-step";
 import { ResultStep } from "./result-step";
@@ -10,14 +10,18 @@ import { SpinWheel } from "./spin-wheel";
 
 // The whole visitor journey lives on one page. Each step replaces the previous one.
 // Friday adds "share".
-// The server's answer, plus when the next spin opens by this phone's own clock.
-// Worked out the moment the answer arrives, so a phone clock that is set wrong doesn't matter.
-type Entry = Extract<EnterResult, { ok: true }> & { nextSpinAtLocal: number };
+// What the screens need from the server's answer, plus when the next spin opens by this phone's own clock.
+type Entry = { firstName: string; prizeId: PrizeId; nextSpinAtLocal: number };
 type Step =
   | { name: "landing" }
   | { name: "form" }
   | { name: "wheel"; entry: Entry }
-  | { name: "result"; entry: Entry };
+  | { name: "result"; entry: Entry; alreadyPlayed: boolean };
+
+// Worked out the moment the answer arrives, so a phone clock that is set wrong doesn't matter.
+function toEntry(answer: { firstName: string; prizeId: PrizeId; msUntilNextSpin: number }): Entry {
+  return { firstName: answer.firstName, prizeId: answer.prizeId, nextSpinAtLocal: Date.now() + answer.msUntilNextSpin };
+}
 
 export function Campaign() {
   const [step, setStep] = useState<Step>({ name: "landing" });
@@ -65,9 +69,8 @@ export function Campaign() {
               <p className="text-ink-soft">One free spin per email, every day.</p>
             </div>
             <EntryForm
-              onEntered={(result) =>
-                goTo({ name: "wheel", entry: { ...result, nextSpinAtLocal: Date.now() + result.msUntilNextSpin } })
-              }
+              onEntered={(answer) => goTo({ name: "wheel", entry: toEntry(answer) })}
+              onAlreadyPlayed={(answer) => goTo({ name: "result", entry: toEntry(answer), alreadyPlayed: true })}
               onBack={() => goTo({ name: "landing" })}
             />
           </section>
@@ -85,7 +88,7 @@ export function Campaign() {
             <p className="text-ink-soft">Tap the button and watch where it stops.</p>
             <SpinWheel
               prizeId={step.entry.prizeId}
-              onDone={() => goTo({ name: "result", entry: step.entry })}
+              onDone={() => goTo({ name: "result", entry: step.entry, alreadyPlayed: false })}
             />
           </section>
         )}
@@ -95,6 +98,7 @@ export function Campaign() {
             firstName={step.entry.firstName}
             prizeId={step.entry.prizeId}
             nextSpinAtLocal={step.entry.nextSpinAtLocal}
+            alreadyPlayed={step.alreadyPlayed}
             onRestart={() => goTo({ name: "landing" })}
           />
         )}

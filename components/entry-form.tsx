@@ -8,13 +8,15 @@ import { checkField, entrySchema, toFieldErrors, type EntryField, type FieldErro
 type Props = {
   /** Called with the server's answer: the visitor's name and the prize it already picked. */
   onEntered: (entry: Extract<EnterResult, { ok: true }>) => void;
+  /** This email already spun today: the server sends their earlier result instead of a new draw. */
+  onAlreadyPlayed: (entry: Extract<EnterResult, { alreadyPlayed: true }>) => void;
   onBack: () => void;
 };
 
 const inputClass =
   "min-h-12 w-full rounded-xl border-2 border-ink bg-white px-4 text-lg outline-none focus-visible:ring-4 focus-visible:ring-sunny aria-[invalid=true]:border-error";
 
-export function EntryForm({ onEntered, onBack }: Props) {
+export function EntryForm({ onEntered, onAlreadyPlayed, onBack }: Props) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverProblem, setServerProblem] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -65,6 +67,10 @@ export function EntryForm({ onEntered, onBack }: Props) {
           submittedRef.current = true;
           setSubmitted(true);
           onEntered(result);
+        } else if (result.alreadyPlayed) {
+          submittedRef.current = true;
+          setSubmitted(true);
+          onAlreadyPlayed(result);
         } else {
           setErrors(result.fieldErrors);
           focusFirstError(result.fieldErrors);

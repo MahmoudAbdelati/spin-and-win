@@ -8,16 +8,23 @@ type Props = {
   prizeId: PrizeId;
   /** When the next spin opens, by this phone's clock (see campaign.tsx). */
   nextSpinAtLocal: number;
+  /** True when this email already spun today and we are showing that earlier result again. */
+  alreadyPlayed: boolean;
   onRestart: () => void;
 };
 
 // A simple result screen. Friday adds the prize details, confetti and sharing.
-export function ResultStep({ firstName, prizeId, nextSpinAtLocal, onRestart }: Props) {
+export function ResultStep({ firstName, prizeId, nextSpinAtLocal, alreadyPlayed, onRestart }: Props) {
   const prize = PRIZES.find((p) => p.id === prizeId) ?? NO_WIN;
   const won = prize.id !== NO_WIN.id;
 
   return (
     <section aria-labelledby="result-heading" className="mx-auto flex max-w-md flex-col items-center gap-5 text-center">
+      {alreadyPlayed && (
+        <p className="w-full rounded-2xl border-2 border-ink bg-white p-4 font-semibold">
+          You&apos;ve had today&apos;s free spin with this email. Here&apos;s your result from earlier.
+        </p>
+      )}
       <p className="font-display text-sm font-semibold uppercase tracking-widest text-tomato-dark">
         {won ? "You won!" : "So close"}
       </p>

@@ -7,9 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:setup": "node --env-file=.env.local --network-family-autoselection-attempt-timeout=3000 scripts/db-setup.mjs"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "motion": "^15.0.2",
     "next": "16.5.1",
     "react": "19.3.1",
