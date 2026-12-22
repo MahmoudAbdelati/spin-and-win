@@ -68,4 +68,4 @@ On a slow connection, the site may fail to reach the database when it runs local
 NODE_OPTIONS=--network-family-autoselection-attempt-timeout=3000 pnpm dev
 ```
 
-Checks: `pnpm lint` and `pnpm typecheck`.
+Checks: `pnpm lint`, `pnpm typecheck` and `pnpm test:e2e`. The last one plays the whole game in a phone-sized Chrome window (Chrome must be installed), checks that a second spin is refused, and then deletes its own entry.
