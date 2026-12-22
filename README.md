@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bowlful Spin & Win
 
-## Getting Started
+A "spin the wheel" campaign microsite for **Bowlful**, an invented pet food brand. It is a portfolio demo: there are no real prizes.
 
-First, run the development server:
+**Play it live: https://spin-and-win-three-delta.vercel.app**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![The landing page: a prize wheel next to the headline "Spin the wheel. Win dinner for your best friend."](docs/landing.png)
+
+## The brief
+
+- **Visitor:** a UK dog or cat owner, 18+, on a phone, arriving from an Instagram ad or a QR code on the pack. They give the page about 30 seconds.
+- **Problem:** people expect a "spin to win" page to be spam. Speed, fun, honesty and very little typing keep them.
+- **Success measure:** completed entries, counted from the site's own table. There are no analytics or tracking cookies, so there is no cookie banner.
+
+## How it works
+
+```
+Browser                         Server (Vercel, London)           Neon Postgres (London)
+form: name, email, consent ---> check the form again (Zod)
+                                draw the prize
+                                scramble the email (HMAC) ------> insert one row,
+                                                                  refused if this email
+wheel turns to the result <---- send the result            <----- already played today
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. The visitor enters a first name, an email and one consent tick.
+2. The server checks the form, draws the prize and saves the entry.
+3. The browser turns the wheel to the slice the server chose, then shows the result and a countdown to the next free spin.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Decisions worth a look
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Decision | Why | Where |
+| --- | --- | --- |
+| The server picks the result and the browser only animates it | Code in the browser can be changed by the visitor, so it can't be trusted with prizes | [app/actions.ts](app/actions.ts), [lib/draw.ts](lib/draw.ts) |
+| The database enforces one entry per email per day | A unique constraint still holds when two requests arrive at the same moment. A "check, then save" in code does not | [db/schema.sql](db/schema.sql), [lib/entries.ts](lib/entries.ts) |
+| Emails are stored only as a keyed hash (HMAC-SHA256) | The site can recognise a repeat email without keeping the address. Names are never saved | [lib/email-hash.ts](lib/email-hash.ts) |
+| `name+1@example.com` counts as `name@example.com` | One inbox gets one spin | [lib/email-hash.ts](lib/email-hash.ts) |
+| A "day" is the UK calendar date | It is a UK campaign. The code also handles the clock changes | [lib/uk-date.ts](lib/uk-date.ts) |
+| The odds are shown on the landing page | Honesty earns trust: 2% top prize, 8% treat bag, 20% discount code, 70% no win | [lib/prizes.ts](lib/prizes.ts) |
+| Reduced motion is respected | Visitors who turn animations off get a short spin and no confetti | [components/spin-wheel.tsx](components/spin-wheel.tsx) |
 
-## Learn More
+**A known limit:** the site does not check that an email belongs to the visitor, because a confirmation step would slow down a 30-second visit. A real campaign would check the email when a winner claims a prize.
 
-To learn more about Next.js, take a look at the following resources:
+## Built with
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Next.js (App Router), TypeScript, Tailwind CSS, Motion, Zod, Neon Postgres, Vercel.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How AI was used
 
-## Deploy on Vercel
+I built this with Claude Code. I set the brief and made the product decisions, and the AI wrote most of the code in small pull requests. Code reviews of those pull requests led to real fixes, such as not showing an earlier result to someone who types another person's email. The working rules are in [CLAUDE.md](CLAUDE.md).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Run it yourself
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+You need Node 22 or newer, [pnpm](https://pnpm.io) and a free [Neon](https://neon.com) database.
+
+```bash
+git clone https://github.com/MahmoudAbdelati/spin-and-win.git
+cd spin-and-win
+pnpm install
+cp .env.example .env.local   # then fill in both values; the file explains how
+pnpm db:setup                # creates the table
+pnpm dev                     # http://localhost:3000
+```
+
+On a slow connection, the site may fail to reach the database when it runs locally. Give Node more time to connect:
+
+```bash
+NODE_OPTIONS=--network-family-autoselection-attempt-timeout=3000 pnpm dev
+```
+
+Checks: `pnpm lint` and `pnpm typecheck`.
